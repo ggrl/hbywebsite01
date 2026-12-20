@@ -10,7 +10,6 @@ export const salon = {
   city: 'Köln',
   phoneDisplay: '0221 4710 312',
   phoneE164: '+492214710312',
-  email: 'kontakt@haarstyle-by-yasemin.example',
   // Opening hours for the page and for schema.org (day codes Mo..Su, 24h times).
   hours: [
     { label: 'Montag', days: ['Mo'], closed: true },

@@ -11,7 +11,7 @@ import { Eta } from 'eta';
 import { openDb, dataPaths } from './db.js';
 import { createContent } from './content.js';
 import { createAuth } from './auth.js';
-import { MAX_UPLOAD_BYTES, imageUrl, srcset, thumbUrl } from './images.js';
+import { MAX_UPLOAD_BYTES, imageUrl, imageUrlUpTo, srcset, thumbUrl } from './images.js';
 import * as format from './format.js';
 import { salon, mapsUrl } from './salon.js';
 import { adminRoutes } from './routes/admin/index.js';
@@ -90,9 +90,10 @@ export async function buildApp(config) {
     }
     return `/assets/${file}?v=${version}`;
   }
+  app.decorate('asset', asset);
   // errorAttrs links an input to its error message for screen readers.
   const errorAttrs = (errors, name) => (errors?.[name] ? ` aria-invalid="true" aria-describedby="fehler-${name}"` : '');
-  const helpers = { ...format, asset, imageUrl, srcset, thumbUrl, errorAttrs, salon, mapsUrl, siteUrl: config.siteUrl };
+  const helpers = { ...format, asset, imageUrl, imageUrlUpTo, srcset, thumbUrl, errorAttrs, salon, mapsUrl, siteUrl: config.siteUrl };
   app.decorateRequest('session', null);
   app.decorateRequest('formParts', null);
   app.decorateReply('view', function view(template, data = {}, status = 200) {

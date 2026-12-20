@@ -3,15 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= it.title %> | Haarstyle by Yasemin</title>
+  <title><%= it.pageTitle ?? `${it.title} | Haarstyle by Yasemin` %></title>
+<% if (it.description) { %>
+  <meta name="description" content="<%= it.description %>">
+<% } %>
 <% if (it.robots) { %>
   <meta name="robots" content="<%= it.robots %>">
 <% } %>
+<% if (it.canonical) { %>
+  <link rel="canonical" href="<%= it.canonical %>">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="Haarstyle by Yasemin">
+  <meta property="og:title" content="<%= it.pageTitle %>">
+  <meta property="og:description" content="<%= it.description %>">
+  <meta property="og:url" content="<%= it.canonical %>">
+  <meta property="og:image" content="<%= it.siteUrl + it.asset('img/og-image.jpg') %>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+<% } %>
+  <meta name="theme-color" content="#571127">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="<%= it.asset('img/apple-touch-icon.png') %>">
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="<%= it.asset('css/site.css') %>">
+  <script src="<%= it.asset('js/site.js') %>" defer></script>
+<% if (it.jsonLd) { %>
+  <script type="application/ld+json"><%~ it.jsonLd %></script>
+<% } %>
 </head>
 <body>
-<main id="inhalt">
+  <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-full" src="<%= it.asset('img/logo-text.svg') %>" alt="Haarstyle by Yasemin" width="232" height="42">
+        <img class="brand-mark" src="<%= it.asset('img/logo.svg') %>" alt="Haarstyle by Yasemin" width="46" height="46">
+      </a>
+<% const sections = it.sections ?? [] %>
+      <nav class="desktop-nav" aria-label="Hauptmenü">
+        <ul>
+<% for (const s of sections) { %>
+          <li><a href="<%= it.navBase %>#<%= s.id %>"><%= s.label %></a></li>
+<% } %>
+        </ul>
+        <a class="btn btn-small" href="tel:<%= it.salon.phoneE164 %>">Anrufen</a>
+      </nav>
+      <details class="mobile-menu" data-mobile-menu>
+        <summary><span class="menu-icon" aria-hidden="true"></span><span class="menu-label">Menü</span></summary>
+        <nav class="mobile-menu-panel" aria-label="Hauptmenü">
+          <ul>
+<% for (const s of sections) { %>
+            <li><a href="<%= it.navBase %>#<%= s.id %>"><%= s.label %></a></li>
+<% } %>
+          </ul>
+          <a class="btn" href="tel:<%= it.salon.phoneE164 %>">Anrufen: <%= it.salon.phoneDisplay %></a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="inhalt">
 <%~ it.body %>
-</main>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <img src="<%= it.asset('img/logo-light.svg') %>" alt="" width="56" height="56">
+      <p>© <%= it.year ?? new Date().getFullYear() %> Haarstyle by Yasemin · <%= it.salon.street %>, <%= it.salon.postalCode %> <%= it.salon.city %></p>
+      <nav aria-label="Rechtliches">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>

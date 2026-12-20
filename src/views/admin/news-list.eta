@@ -3,7 +3,7 @@
 <div class="page-head">
   <div>
     <h1>Aktuelles</h1>
-    <p class="lead">Die neuesten Beiträge stehen oben. Die Website zeigt die sechs neuesten.</p>
+    <p class="lead">Die neuesten Beiträge stehen oben. Die Website zeigt die vier neuesten.</p>
   </div>
   <a class="btn btn-large" href="/admin/aktuelles/neu"><span aria-hidden="true">+</span> Neuer Beitrag</a>
 </div>

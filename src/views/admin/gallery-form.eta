@@ -4,7 +4,7 @@
 <%~ include('./partials/notice') %>
 <form class="form" method="post" action="<%= it.action %>">
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <img class="preview" src="<%= it.imageUrl(it.item.image, it.item.image.width > 960 ? 960 : it.item.image.width) %>" alt="" width="<%= it.item.image.width %>" height="<%= it.item.image.height %>">
+  <img class="preview" src="<%= it.imageUrlUpTo(it.item.image, 960) %>" alt="" width="<%= it.item.image.width %>" height="<%= it.item.image.height %>">
   <div class="field<%= it.errors.alt ? ' field-error' : '' %>">
     <label for="alt">Bildbeschreibung (freiwillig)</label>
     <span class="hint">Beschreiben Sie kurz, was zu sehen ist, zum Beispiel „Langer Bob in Kupferrot“. Das hilft blinden Menschen und Suchmaschinen.</span>

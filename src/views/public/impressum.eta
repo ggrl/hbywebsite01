@@ -1,0 +1,25 @@
+<% layout('./layout') %>
+<section class="legal">
+  <div class="container narrow">
+    <h1>Impressum</h1>
+    <p class="placeholder-note"><strong>Platzhalter:</strong> Dieser Text ist ein Muster und muss vor der Veröffentlichung durch die echten Angaben ersetzt und rechtlich geprüft werden.</p>
+
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>[Vor- und Nachname der Inhaberin]<br>Haarstyle by Yasemin<br><%= it.salon.street %><br><%= it.salon.postalCode %> <%= it.salon.city %></p>
+
+    <h2>Kontakt</h2>
+    <p>Telefon: <%= it.salon.phoneDisplay %><br>E-Mail: [E-Mail-Adresse]</p>
+
+    <h2>Umsatzsteuer-ID</h2>
+    <p>Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz: [USt-IdNr.]</p>
+
+    <h2>Berufsbezeichnung und berufsrechtliche Regelungen</h2>
+    <p>Berufsbezeichnung: [Friseurmeisterin], verliehen in Deutschland<br>Zuständige Kammer: [Handwerkskammer, Anschrift]<br>Eintragung in die Handwerksrolle: [Nummer]</p>
+
+    <h2>Verbraucherstreitbeilegung</h2>
+    <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+
+    <h2>Bildnachweise</h2>
+    <p>[Hier die Urheber der verwendeten Fotos nennen, sofern erforderlich.]</p>
+  </div>
+</section>

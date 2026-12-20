@@ -21,6 +21,12 @@ export function imageUrl(image, width = image.width) {
   return `/media/${image.id}-${width}.webp`;
 }
 
+// The largest stored size not wider than max: the fallback src next to a srcset.
+export function imageUrlUpTo(image, max) {
+  const widths = variantWidths(image.width);
+  return imageUrl(image, widths.filter((w) => w <= max).at(-1) ?? widths[0]);
+}
+
 export function thumbUrl(image) {
   return imageUrl(image, variantWidths(image.width)[0]);
 }

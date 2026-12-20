@@ -1,4 +1,4 @@
-<% layout('./layout', { robots: 'noindex' }) %>
+<% layout('./layout', { robots: 'noindex', navBase: '/' }) %>
 <section class="legal">
   <div class="container narrow">
     <h1>Seite nicht gefunden</h1>
