@@ -43,6 +43,8 @@ a decision that is not obvious from the code, never restate what the line says.
 
 Build a modern, premium website with a small custom CMS for a German hair salon called "Haarstyle by Yasemin".
 
+Verify command: `npm run verify` (lint and the full test suite). Run it before every commit.
+
 ## Before you start
 Propose a tech stack and project structure suitable for hosting on a small VPS. Present the plan and wait for my approval before writing code.
 

@@ -1,6 +1,12 @@
 # macOS
 .DS_Store
 
+node_modules/
+
+# Runtime data (database, uploaded images) and backups: never in git.
+data/
+backups/
+
 # Local environment. Listed here before any such file is created.
 .env
 .env.*
