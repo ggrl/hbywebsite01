@@ -1,0 +1,18 @@
+<% layout('./layout') %>
+<a class="back" href="/admin/galerie"><span aria-hidden="true">←&nbsp;</span>Zurück zur Galerie</a>
+<h1><%= it.title %></h1>
+<%~ include('./partials/notice') %>
+<form class="form" method="post" action="<%= it.action %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <img class="preview" src="<%= it.imageUrl(it.item.image, it.item.image.width > 960 ? 960 : it.item.image.width) %>" alt="" width="<%= it.item.image.width %>" height="<%= it.item.image.height %>">
+  <div class="field<%= it.errors.alt ? ' field-error' : '' %>">
+    <label for="alt">Bildbeschreibung (freiwillig)</label>
+    <span class="hint">Beschreiben Sie kurz, was zu sehen ist, zum Beispiel „Langer Bob in Kupferrot“. Das hilft blinden Menschen und Suchmaschinen.</span>
+    <input type="text" id="alt" name="alt" value="<%= it.values.alt ?? '' %>" maxlength="200"<%~ it.errorAttrs(it.errors, 'alt') %>>
+    <%~ include('./partials/error', { name: 'alt' }) %>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-large" type="submit">Speichern</button>
+    <a class="btn btn-secondary btn-large" href="/admin/galerie">Abbrechen</a>
+  </div>
+</form>

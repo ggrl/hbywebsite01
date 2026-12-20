@@ -21,6 +21,10 @@ export function imageUrl(image, width = image.width) {
   return `/media/${image.id}-${width}.webp`;
 }
 
+export function thumbUrl(image) {
+  return imageUrl(image, variantWidths(image.width)[0]);
+}
+
 export function srcset(image) {
   return variantWidths(image.width)
     .map((w) => `${imageUrl(image, w)} ${w}w`)

@@ -1,0 +1,53 @@
+<% layout('./layout') %>
+<a class="back" href="/admin"><span aria-hidden="true">←&nbsp;</span>Übersicht</a>
+<div class="page-head">
+  <div>
+    <h1>Galerie</h1>
+    <p class="lead">Die Website zeigt die Fotos in dieser Reihenfolge.</p>
+  </div>
+</div>
+<%~ include('./partials/notice') %>
+<% if (it.uploadResult) { %>
+<div class="notice notice-error" role="alert">
+<% if (it.uploadResult.added > 0) { %>
+  <p><%= it.uploadResult.added === 1 ? '1 Foto wurde hochgeladen.' : `${it.uploadResult.added} Fotos wurden hochgeladen.` %> Diese Dateien konnten nicht verwendet werden:</p>
+<% } %>
+  <ul>
+<% for (const e of it.uploadResult.errors) { %>
+    <li><% if (e.filename) { %><strong><%= e.filename %></strong>: <% } %><%= e.message %></li>
+<% } %>
+  </ul>
+</div>
+<% } %>
+<form class="form" method="post" action="/admin/galerie/hochladen" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <div class="field">
+    <label for="photos">Fotos hinzufügen</label>
+    <span class="hint">Sie können mehrere Fotos auf einmal auswählen. JPG, PNG oder WebP, je höchstens 15 MB. Neue Fotos kommen ans Ende.</span>
+    <input type="file" id="photos" name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-large" type="submit">Hochladen</button>
+  </div>
+</form>
+<h2>Fotos in der Galerie</h2>
+<% if (it.items.length === 0) { %>
+<p class="empty">Noch keine Fotos. Wählen Sie oben Fotos aus und klicken Sie auf „Hochladen“.</p>
+<% } else { %>
+<ul class="items">
+<% it.items.forEach((item, i) => { %>
+  <li class="item" id="eintrag-<%= item.id %>">
+    <img class="item-image" src="<%= it.thumbUrl(item.image) %>" alt="" width="88" height="88" loading="lazy">
+    <div class="item-text">
+      <strong>Foto <%= i + 1 %></strong>
+      <span><%= item.alt || 'Noch keine Bildbeschreibung' %></span>
+    </div>
+    <div class="item-actions">
+      <%~ include('./partials/move', { base: `/admin/galerie/${item.id}`, label: `Foto ${i + 1}`, first: i === 0, last: i === it.items.length - 1 }) %>
+      <a class="btn btn-secondary" href="/admin/galerie/<%= item.id %>">Beschreibung<span class="visually-hidden"> von Foto <%= i + 1 %> bearbeiten</span></a>
+      <a class="btn btn-danger-outline" href="/admin/galerie/<%= item.id %>/loeschen">Löschen<span class="visually-hidden">: Foto <%= i + 1 %></span></a>
+    </div>
+  </li>
+<% }) %>
+</ul>
+<% } %>

@@ -1,0 +1,8 @@
+<form method="post" action="<%= it.base %>/hoch">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button class="btn btn-secondary" type="submit"<% if (it.first) { %> disabled<% } %>><span aria-hidden="true">↑</span> Nach oben<span class="visually-hidden">: <%= it.label %></span></button>
+</form>
+<form method="post" action="<%= it.base %>/runter">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button class="btn btn-secondary" type="submit"<% if (it.last) { %> disabled<% } %>><span aria-hidden="true">↓</span> Nach unten<span class="visually-hidden">: <%= it.label %></span></button>
+</form>

@@ -1,0 +1,39 @@
+<% layout('./layout') %>
+<a class="back" href="/admin/team"><span aria-hidden="true">←&nbsp;</span>Zurück zum Team</a>
+<h1><%= it.title %></h1>
+<%~ include('./partials/notice', { reselectFile: true }) %>
+<form class="form" method="post" action="<%= it.action %>" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <div class="field<%= it.errors.name ? ' field-error' : '' %>">
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" value="<%= it.values.name ?? '' %>" maxlength="80" required<%~ it.errorAttrs(it.errors, 'name') %>>
+    <%~ include('./partials/error', { name: 'name' }) %>
+  </div>
+  <div class="field<%= it.errors.role ? ' field-error' : '' %>">
+    <label for="role">Rolle</label>
+    <span class="hint">Zum Beispiel Inhaberin, Friseurmeisterin oder Auszubildende.</span>
+    <input type="text" id="role" name="role" value="<%= it.values.role ?? '' %>" maxlength="80" required<%~ it.errorAttrs(it.errors, 'role') %>>
+    <%~ include('./partials/error', { name: 'role' }) %>
+  </div>
+  <div class="field<%= it.errors.bio ? ' field-error' : '' %>">
+    <label for="bio">Kurzer Text (freiwillig)</label>
+    <span class="hint">Zwei bis drei Sätze, höchstens 600 Zeichen.</span>
+    <textarea id="bio" name="bio" maxlength="600"<%~ it.errorAttrs(it.errors, 'bio') %>><%= it.values.bio ?? '' %></textarea>
+    <%~ include('./partials/error', { name: 'bio' }) %>
+  </div>
+  <div class="field<%= it.errors.photo ? ' field-error' : '' %>">
+    <label for="photo"><%= it.image ? 'Foto ersetzen (freiwillig)' : 'Foto' %></label>
+    <span class="hint">Am besten ein Foto im Hochformat. JPG, PNG oder WebP, höchstens 15 MB.</span>
+<% if (it.image) { %>
+    <div class="current-image">
+      <img src="<%= it.thumbUrl(it.image) %>" alt="Aktuelles Foto" width="144" height="144">
+    </div>
+<% } %>
+    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"<% if (!it.image) { %> required<% } %><%~ it.errorAttrs(it.errors, 'photo') %>>
+    <%~ include('./partials/error', { name: 'photo' }) %>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-large" type="submit">Speichern</button>
+    <a class="btn btn-secondary btn-large" href="/admin/team">Abbrechen</a>
+  </div>
+</form>

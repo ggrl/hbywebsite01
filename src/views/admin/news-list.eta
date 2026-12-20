@@ -1,0 +1,31 @@
+<% layout('./layout') %>
+<a class="back" href="/admin"><span aria-hidden="true">←&nbsp;</span>Übersicht</a>
+<div class="page-head">
+  <div>
+    <h1>Aktuelles</h1>
+    <p class="lead">Die neuesten Beiträge stehen oben. Die Website zeigt die sechs neuesten.</p>
+  </div>
+  <a class="btn btn-large" href="/admin/aktuelles/neu"><span aria-hidden="true">+</span> Neuer Beitrag</a>
+</div>
+<%~ include('./partials/notice') %>
+<% if (it.news.length === 0) { %>
+<p class="empty">Noch keine Beiträge. Mit „Neuer Beitrag“ schreiben Sie den ersten.</p>
+<% } else { %>
+<ul class="items">
+<% for (const n of it.news) { %>
+  <li class="item" id="eintrag-<%= n.id %>">
+<% if (n.image) { %>
+    <img class="item-image" src="<%= it.thumbUrl(n.image) %>" alt="" width="88" height="88" loading="lazy">
+<% } %>
+    <div class="item-text">
+      <strong><%= n.title %></strong>
+      <span><%= it.formatDate(n.date) %></span>
+    </div>
+    <div class="item-actions">
+      <a class="btn btn-secondary" href="/admin/aktuelles/<%= n.id %>">Bearbeiten<span class="visually-hidden">: <%= n.title %></span></a>
+      <a class="btn btn-danger-outline" href="/admin/aktuelles/<%= n.id %>/loeschen">Löschen<span class="visually-hidden">: <%= n.title %></span></a>
+    </div>
+  </li>
+<% } %>
+</ul>
+<% } %>

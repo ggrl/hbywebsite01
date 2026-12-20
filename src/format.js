@@ -45,6 +45,11 @@ export function isIsoDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
+// Today's date in the salon's time zone, as YYYY-MM-DD for <input type="date">.
+export function todayIso() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+}
+
 export function formatDate(iso) {
   return DATE_FORMAT.format(new Date(`${iso}T00:00:00Z`));
 }

@@ -1,0 +1,30 @@
+<% layout('./layout') %>
+<a class="back" href="/admin"><span aria-hidden="true">←&nbsp;</span>Übersicht</a>
+<div class="page-head">
+  <div>
+    <h1>Team</h1>
+    <p class="lead">Die Website zeigt das Team in dieser Reihenfolge.</p>
+  </div>
+  <a class="btn btn-large" href="/admin/team/neu"><span aria-hidden="true">+</span> Neues Teammitglied</a>
+</div>
+<%~ include('./partials/notice') %>
+<% if (it.team.length === 0) { %>
+<p class="empty">Noch niemand im Team. Mit „Neues Teammitglied“ legen Sie die erste Person an.</p>
+<% } else { %>
+<ul class="items">
+<% it.team.forEach((m, i) => { %>
+  <li class="item" id="eintrag-<%= m.id %>">
+    <img class="item-image" src="<%= it.thumbUrl(m.image) %>" alt="" width="88" height="88" loading="lazy">
+    <div class="item-text">
+      <strong><%= m.name %></strong>
+      <span><%= m.role %></span>
+    </div>
+    <div class="item-actions">
+      <%~ include('./partials/move', { base: `/admin/team/${m.id}`, label: m.name, first: i === 0, last: i === it.team.length - 1 }) %>
+      <a class="btn btn-secondary" href="/admin/team/<%= m.id %>">Bearbeiten<span class="visually-hidden">: <%= m.name %></span></a>
+      <a class="btn btn-danger-outline" href="/admin/team/<%= m.id %>/loeschen">Löschen<span class="visually-hidden">: <%= m.name %></span></a>
+    </div>
+  </li>
+<% }) %>
+</ul>
+<% } %>

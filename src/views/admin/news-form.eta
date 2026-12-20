@@ -1,0 +1,40 @@
+<% layout('./layout') %>
+<a class="back" href="/admin/aktuelles"><span aria-hidden="true">←&nbsp;</span>Zurück zu Aktuelles</a>
+<h1><%= it.title %></h1>
+<%~ include('./partials/notice', { reselectFile: true }) %>
+<form class="form" method="post" action="<%= it.action %>" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <div class="field<%= it.errors.title ? ' field-error' : '' %>">
+    <label for="title">Überschrift</label>
+    <input type="text" id="title" name="title" value="<%= it.values.title ?? '' %>" maxlength="120" required<%~ it.errorAttrs(it.errors, 'title') %>>
+    <%~ include('./partials/error', { name: 'title' }) %>
+  </div>
+  <div class="field<%= it.errors.date ? ' field-error' : '' %>">
+    <label for="date">Datum</label>
+    <span class="hint" id="hint-date">Steht über dem Beitrag. Neuere Beiträge erscheinen weiter oben.</span>
+    <input type="date" id="date" name="date" value="<%= it.values.date ?? '' %>" required<%~ it.errorAttrs(it.errors, 'date') %>>
+    <%~ include('./partials/error', { name: 'date' }) %>
+  </div>
+  <div class="field<%= it.errors.body ? ' field-error' : '' %>">
+    <label for="body">Text</label>
+    <span class="hint">Eine leere Zeile beginnt einen neuen Absatz.</span>
+    <textarea id="body" name="body" maxlength="5000" required<%~ it.errorAttrs(it.errors, 'body') %>><%= it.values.body ?? '' %></textarea>
+    <%~ include('./partials/error', { name: 'body' }) %>
+  </div>
+  <div class="field<%= it.errors.image ? ' field-error' : '' %>">
+    <label for="image"><%= it.image ? 'Bild ersetzen (freiwillig)' : 'Bild (freiwillig)' %></label>
+    <span class="hint">JPG, PNG oder WebP, höchstens 15 MB. Das Bild wird automatisch passend verkleinert.</span>
+<% if (it.image) { %>
+    <div class="current-image">
+      <img src="<%= it.thumbUrl(it.image) %>" alt="Aktuelles Bild" width="144" height="144">
+      <label class="checkbox"><input type="checkbox" name="removeImage" value="1"> Bild entfernen</label>
+    </div>
+<% } %>
+    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"<%~ it.errorAttrs(it.errors, 'image') %>>
+    <%~ include('./partials/error', { name: 'image' }) %>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-large" type="submit">Speichern</button>
+    <a class="btn btn-secondary btn-large" href="/admin/aktuelles">Abbrechen</a>
+  </div>
+</form>

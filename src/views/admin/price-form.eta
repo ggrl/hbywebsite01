@@ -1,0 +1,52 @@
+<% layout('./layout') %>
+<a class="back" href="/admin/preise"><span aria-hidden="true">←&nbsp;</span>Zurück zu den Preisen</a>
+<h1><%= it.title %></h1>
+<% if (it.categories.length === 0) { %>
+<div class="empty">
+  <p>Es gibt noch keine Kategorie. Legen Sie zuerst eine an, zum Beispiel „Damen“.</p>
+  <p><a class="btn btn-large" href="/admin/preise/kategorie/neu">Neue Kategorie anlegen</a></p>
+</div>
+<% } else { %>
+<%~ include('./partials/notice') %>
+<form class="form" method="post" action="<%= it.action %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <div class="field<%= it.errors.categoryId ? ' field-error' : '' %>">
+    <label for="categoryId">Kategorie</label>
+    <select id="categoryId" name="categoryId" required<%~ it.errorAttrs(it.errors, 'categoryId') %>>
+<% if (!it.values.categoryId) { %>
+      <option value="">Bitte wählen</option>
+<% } %>
+<% for (const c of it.categories) { %>
+      <option value="<%= c.id %>"<% if (c.id === it.values.categoryId) { %> selected<% } %>><%= c.name %></option>
+<% } %>
+    </select>
+    <%~ include('./partials/error', { name: 'categoryId' }) %>
+  </div>
+  <div class="field<%= it.errors.name ? ' field-error' : '' %>">
+    <label for="name">Leistung</label>
+    <span class="hint">Zum Beispiel „Waschen, Schneiden, Föhnen“.</span>
+    <input type="text" id="name" name="name" value="<%= it.values.name ?? '' %>" maxlength="120" required<%~ it.errorAttrs(it.errors, 'name') %>>
+    <%~ include('./partials/error', { name: 'name' }) %>
+  </div>
+  <div class="field<%= it.errors.price ? ' field-error' : '' %>">
+    <label for="price">Preis in Euro</label>
+    <span class="hint">Nur die Zahl, zum Beispiel 45 oder 45,50.</span>
+    <input type="text" id="price" name="price" value="<%= it.values.price ?? '' %>" inputmode="decimal" maxlength="12" required<%~ it.errorAttrs(it.errors, 'price') %>>
+    <%~ include('./partials/error', { name: 'price' }) %>
+  </div>
+  <div class="field">
+    <label class="checkbox"><input type="checkbox" name="fromPrice" value="1"<% if (it.values.fromPrice) { %> checked<% } %>> „ab“ vor den Preis schreiben</label>
+    <span class="hint">Für Leistungen, deren Preis je nach Haarlänge oder Aufwand steigt.</span>
+  </div>
+  <div class="field<%= it.errors.note ? ' field-error' : '' %>">
+    <label for="note">Hinweis (freiwillig)</label>
+    <span class="hint">Steht klein unter der Leistung, zum Beispiel „inklusive Pflege-Finish“.</span>
+    <input type="text" id="note" name="note" value="<%= it.values.note ?? '' %>" maxlength="160"<%~ it.errorAttrs(it.errors, 'note') %>>
+    <%~ include('./partials/error', { name: 'note' }) %>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-large" type="submit">Speichern</button>
+    <a class="btn btn-secondary btn-large" href="/admin/preise">Abbrechen</a>
+  </div>
+</form>
+<% } %>

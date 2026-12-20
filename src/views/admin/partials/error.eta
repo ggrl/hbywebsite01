@@ -1,0 +1,3 @@
+<% if (it.errors?.[it.name]) { %>
+<p class="error-text" id="fehler-<%= it.name %>"><%= it.errors[it.name] %></p>
+<% } %>

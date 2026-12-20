@@ -1,5 +1,9 @@
 import { cookieName } from '../../auth.js';
 import { CsrfError } from './forms.js';
+import { galleryRoutes } from './gallery.js';
+import { newsRoutes } from './news.js';
+import { priceRoutes } from './prices.js';
+import { teamRoutes } from './team.js';
 
 export async function adminRoutes(app) {
   const { auth, config } = app;
@@ -21,16 +25,24 @@ export async function adminRoutes(app) {
     );
   });
 
-  // Every POST except the login form must carry the session's CSRF token. Multipart
-  // forms are checked while reading them (readMultipart), so only routes that declare
-  // multipart: true may receive one.
+  // Every POST except the login form must carry the session's CSRF token, checked
+  // here before any route code runs. A multipart form is parsed lazily: its first
+  // part must be the token, and the route reads the remaining parts from
+  // request.formParts, so no upload is read before the check.
   app.addHook('preHandler', async (request) => {
     if (request.method !== 'POST' || request.routeOptions.config.public) return;
-    if (request.isMultipart()) {
-      if (!request.routeOptions.config.multipart) throw new CsrfError();
+    if (!request.isMultipart()) {
+      if (!auth.csrfValid(request.session, request.body?._csrf)) throw new CsrfError();
       return;
     }
-    if (!auth.csrfValid(request.session, request.body?._csrf)) throw new CsrfError();
+    if (!request.routeOptions.config.multipart) throw new CsrfError();
+    const parts = request.parts();
+    const { value: first } = await parts.next();
+    if (first?.type !== 'field' || first.fieldname !== '_csrf' || !auth.csrfValid(request.session, first.value)) {
+      first?.file?.resume();
+      throw new CsrfError();
+    }
+    request.formParts = parts;
   });
 
   app.setErrorHandler((error, request, reply) => {
@@ -93,4 +105,9 @@ export async function adminRoutes(app) {
   });
 
   app.get('/', async (request, reply) => reply.view('admin/dashboard', { title: 'Übersicht' }));
+
+  await app.register(newsRoutes);
+  await app.register(teamRoutes);
+  await app.register(priceRoutes);
+  await app.register(galleryRoutes);
 }

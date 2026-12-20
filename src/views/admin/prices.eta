@@ -1,0 +1,46 @@
+<% layout('./layout') %>
+<a class="back" href="/admin"><span aria-hidden="true">←&nbsp;</span>Übersicht</a>
+<div class="page-head">
+  <div>
+    <h1>Preise</h1>
+    <p class="lead">Die Website zeigt die Kategorien in dieser Reihenfolge.</p>
+  </div>
+  <a class="btn btn-large" href="/admin/preise/kategorie/neu"><span aria-hidden="true">+</span> Neue Kategorie</a>
+</div>
+<%~ include('./partials/notice') %>
+<% if (it.categories.length === 0) { %>
+<div class="empty">
+  <p>Legen Sie zuerst eine Kategorie an, zum Beispiel „Damen“ oder „Herren“. Danach können Sie dort Preise eintragen.</p>
+</div>
+<% } %>
+<% it.categories.forEach((c, i) => { %>
+<section class="category" id="kategorie-<%= c.id %>" aria-labelledby="kategorie-titel-<%= c.id %>">
+  <div class="category-head">
+    <h2 id="kategorie-titel-<%= c.id %>"><%= c.name %></h2>
+    <div class="item-actions">
+      <%~ include('./partials/move', { base: `/admin/preise/kategorie/${c.id}`, label: `Kategorie ${c.name}`, first: i === 0, last: i === it.categories.length - 1 }) %>
+      <a class="btn btn-secondary" href="/admin/preise/kategorie/<%= c.id %>">Umbenennen<span class="visually-hidden">: <%= c.name %></span></a>
+      <a class="btn btn-danger-outline" href="/admin/preise/kategorie/<%= c.id %>/loeschen">Kategorie löschen<span class="visually-hidden">: <%= c.name %></span></a>
+    </div>
+  </div>
+<% if (c.prices.length === 0) { %>
+  <p class="empty">Noch keine Preise in dieser Kategorie.</p>
+<% } else { %>
+  <ul class="items">
+<% for (const p of c.prices) { %>
+    <li class="item">
+      <div class="item-text">
+        <strong><%= p.name %></strong>
+        <span><%= it.formatPrice(p.cents, p.from_price === 1) %><% if (p.note) { %> · <%= p.note %><% } %></span>
+      </div>
+      <div class="item-actions">
+        <a class="btn btn-secondary" href="/admin/preise/<%= p.id %>">Bearbeiten<span class="visually-hidden">: <%= p.name %></span></a>
+        <a class="btn btn-danger-outline" href="/admin/preise/<%= p.id %>/loeschen">Löschen<span class="visually-hidden">: <%= p.name %></span></a>
+      </div>
+    </li>
+<% } %>
+  </ul>
+<% } %>
+  <a class="btn" href="/admin/preise/neu?kategorie=<%= c.id %>"><span aria-hidden="true">+</span> Preis in „<%= c.name %>“ hinzufügen</a>
+</section>
+<% }) %>

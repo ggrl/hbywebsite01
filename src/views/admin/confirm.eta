@@ -1,0 +1,15 @@
+<% layout('./layout') %>
+<a class="back" href="<%= it.back.href %>"><span aria-hidden="true">←&nbsp;</span><%= it.back.label %></a>
+<div class="confirm">
+  <h1><%= it.title %></h1>
+<% if (it.image) { %>
+  <img class="confirm-image" src="<%= it.thumbUrl(it.image) %>" alt="" width="160" height="160">
+<% } %>
+  <p><strong><%= it.question %></strong></p>
+  <p><%= it.detail %></p>
+  <form class="form-actions" method="post" action="<%= it.action %>">
+    <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+    <button class="btn btn-danger btn-large" type="submit">Ja, löschen</button>
+    <a class="btn btn-secondary btn-large" href="<%= it.back.href %>">Nein, abbrechen</a>
+  </form>
+</div>

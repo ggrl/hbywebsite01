@@ -1,0 +1,17 @@
+<% layout('./layout') %>
+<a class="back" href="/admin/preise"><span aria-hidden="true">←&nbsp;</span>Zurück zu den Preisen</a>
+<h1><%= it.title %></h1>
+<%~ include('./partials/notice') %>
+<form class="form" method="post" action="<%= it.action %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <div class="field<%= it.errors.name ? ' field-error' : '' %>">
+    <label for="name">Name der Kategorie</label>
+    <span class="hint">Zum Beispiel Damen, Herren, Kinder oder Farbe &amp; Pflege.</span>
+    <input type="text" id="name" name="name" value="<%= it.values.name ?? '' %>" maxlength="60" required<%~ it.errorAttrs(it.errors, 'name') %>>
+    <%~ include('./partials/error', { name: 'name' }) %>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-large" type="submit">Speichern</button>
+    <a class="btn btn-secondary btn-large" href="/admin/preise">Abbrechen</a>
+  </div>
+</form>
