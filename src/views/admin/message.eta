@@ -1,0 +1,8 @@
+<% layout('./layout') %>
+<div class="message">
+  <h1><%= it.title %></h1>
+  <p class="lead"><%= it.message %></p>
+<% if (it.link) { %>
+  <p><a class="btn btn-large" href="<%= it.link.href %>"><%= it.link.label %></a></p>
+<% } %>
+</div>

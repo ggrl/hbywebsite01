@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= it.title %> | Haarstyle by Yasemin</title>
+<% if (it.robots) { %>
+  <meta name="robots" content="<%= it.robots %>">
+<% } %>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main id="inhalt">
+<%~ it.body %>
+</main>
+</body>
+</html>

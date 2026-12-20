@@ -1,0 +1,22 @@
+<% layout('./layout') %>
+<div class="login">
+  <img class="login-logo" src="<%= it.asset('img/logo-text.svg') %>" alt="Haarstyle by Yasemin" width="924" height="168">
+  <h1>Anmelden</h1>
+  <p class="lead">Hier pflegen Sie die Inhalte Ihrer Website.</p>
+<% if (it.error) { %>
+  <p class="notice notice-error" role="alert"><%= it.error %></p>
+<% } %>
+  <form class="form" method="post" action="/admin/anmelden">
+    <div class="field">
+      <label for="username">Benutzername</label>
+      <input type="text" id="username" name="username" value="<%= it.username ?? '' %>" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    </div>
+    <div class="field">
+      <label for="password">Passwort</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-large btn-block" type="submit">Anmelden</button>
+    </div>
+  </form>
+</div>

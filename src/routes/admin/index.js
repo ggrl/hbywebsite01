@@ -1,0 +1,96 @@
+import { cookieName } from '../../auth.js';
+import { CsrfError } from './forms.js';
+
+export async function adminRoutes(app) {
+  const { auth, config } = app;
+  const cookie = cookieName(config.cookieSecure);
+
+  app.addHook('onRequest', async (request, reply) => {
+    reply.header('cache-control', 'no-store');
+    request.session = auth.getSession(request.cookies[cookie]);
+    if (request.routeOptions.config.public || request.session) return;
+    if (request.method === 'GET' || request.method === 'HEAD') return reply.redirect('/admin/anmelden', 303);
+    return reply.view(
+      'admin/message',
+      {
+        title: 'Bitte erneut anmelden',
+        message: 'Sie sind nicht mehr angemeldet, deshalb wurde nichts gespeichert. Bitte melden Sie sich an und versuchen Sie es noch einmal.',
+        link: { href: '/admin/anmelden', label: 'Zur Anmeldung' },
+      },
+      401,
+    );
+  });
+
+  // Every POST except the login form must carry the session's CSRF token. Multipart
+  // forms are checked while reading them (readMultipart), so only routes that declare
+  // multipart: true may receive one.
+  app.addHook('preHandler', async (request) => {
+    if (request.method !== 'POST' || request.routeOptions.config.public) return;
+    if (request.isMultipart()) {
+      if (!request.routeOptions.config.multipart) throw new CsrfError();
+      return;
+    }
+    if (!auth.csrfValid(request.session, request.body?._csrf)) throw new CsrfError();
+  });
+
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof CsrfError) {
+      return reply.view(
+        'admin/message',
+        {
+          title: 'Sicherheitsprüfung fehlgeschlagen',
+          message: 'Das Formular war veraltet, deshalb wurde nichts gespeichert. Bitte gehen Sie zurück, laden Sie die Seite neu und versuchen Sie es noch einmal.',
+          link: { href: '/admin', label: 'Zur Übersicht' },
+        },
+        403,
+      );
+    }
+    request.log.error(error);
+    const status = error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500;
+    return reply.view(
+      'admin/message',
+      {
+        title: 'Fehler',
+        message: 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal.',
+        link: { href: '/admin', label: 'Zur Übersicht' },
+      },
+      status,
+    );
+  });
+
+  app.get('/anmelden', { config: { public: true } }, async (request, reply) => {
+    if (request.session) return reply.redirect('/admin', 303);
+    return reply.view('admin/login', { title: 'Anmelden' });
+  });
+
+  app.post('/anmelden', { config: { public: true } }, async (request, reply) => {
+    const { username = '', password = '' } = request.body ?? {};
+    const result = await auth.login(request.ip, username, password);
+    if (result.blocked) {
+      return reply.view(
+        'admin/login',
+        { title: 'Anmelden', username, error: 'Zu viele Anmeldeversuche. Bitte warten Sie 15 Minuten und versuchen Sie es dann erneut.' },
+        429,
+      );
+    }
+    if (!result.ok) {
+      return reply.view('admin/login', { title: 'Anmelden', username, error: 'Benutzername oder Passwort ist falsch.' }, 401);
+    }
+    reply.setCookie(cookie, result.token, {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: config.cookieSecure,
+      maxAge: result.maxAge,
+    });
+    return reply.redirect('/admin', 303);
+  });
+
+  app.post('/abmelden', async (request, reply) => {
+    auth.logout(request.session.token);
+    reply.clearCookie(cookie, { path: '/', httpOnly: true, sameSite: 'strict', secure: config.cookieSecure });
+    return reply.redirect('/admin/anmelden', 303);
+  });
+
+  app.get('/', async (request, reply) => reply.view('admin/dashboard', { title: 'Übersicht' }));
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= it.title %> | Verwaltung | Haarstyle by Yasemin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="<%= it.asset('css/admin.css') %>">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/admin">
+      <img src="<%= it.asset('img/logo.svg') %>" alt="" width="44" height="44">
+      <span>Haarstyle by Yasemin<small>Verwaltung</small></span>
+    </a>
+<% if (it.csrf) { %>
+    <div class="topbar-actions">
+      <a class="btn btn-quiet" href="/" target="_blank" rel="noopener">Website ansehen</a>
+      <form method="post" action="/admin/abmelden">
+        <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+        <button class="btn btn-secondary" type="submit">Abmelden</button>
+      </form>
+    </div>
+<% } %>
+  </header>
+  <main class="page">
+<%~ it.body %>
+  </main>
+</body>
+</html>

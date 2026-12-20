@@ -1,0 +1,21 @@
+<% layout('./layout') %>
+<h1>Willkommen</h1>
+<p class="lead">Was möchten Sie bearbeiten?</p>
+<nav class="tiles" aria-label="Bereiche">
+  <a class="tile" href="/admin/aktuelles">
+    <strong>Aktuelles</strong>
+    <span>Neuigkeiten und Hinweise für Ihre Kundschaft</span>
+  </a>
+  <a class="tile" href="/admin/team">
+    <strong>Team</strong>
+    <span>Mitarbeiterinnen und Mitarbeiter mit Foto</span>
+  </a>
+  <a class="tile" href="/admin/preise">
+    <strong>Preise</strong>
+    <span>Preisliste mit Kategorien</span>
+  </a>
+  <a class="tile" href="/admin/galerie">
+    <strong>Galerie</strong>
+    <span>Fotos Ihrer Arbeiten</span>
+  </a>
+</nav>

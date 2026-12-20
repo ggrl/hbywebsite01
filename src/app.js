@@ -1,0 +1,99 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Fastify from 'fastify';
+import fastifyCookie from '@fastify/cookie';
+import fastifyFormbody from '@fastify/formbody';
+import fastifyMultipart from '@fastify/multipart';
+import fastifyStatic from '@fastify/static';
+import { Eta } from 'eta';
+import { openDb, dataPaths } from './db.js';
+import { createAuth } from './auth.js';
+import { MAX_UPLOAD_BYTES, imageUrl, srcset } from './images.js';
+import * as format from './format.js';
+import { salon, mapsUrl } from './salon.js';
+import { adminRoutes } from './routes/admin/index.js';
+import { publicRoutes } from './routes/public.js';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const publicDir = path.join(root, '..', 'public');
+
+const CSP = [
+  "default-src 'self'",
+  "img-src 'self' data:",
+  "script-src 'self'",
+  "style-src 'self'",
+  "font-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+export async function buildApp(config) {
+  const app = Fastify({
+    logger: config.logger ?? true,
+    // Caddy on the same machine forwards the client address; nobody else is trusted to.
+    trustProxy: 'loopback',
+  });
+
+  const db = openDb(config.dataDir);
+  const paths = dataPaths(config.dataDir);
+  const auth = createAuth(db, config);
+  app.decorate('db', db);
+  app.decorate('config', config);
+  app.decorate('paths', paths);
+  app.decorate('auth', auth);
+  app.addHook('onClose', async () => db.close());
+
+  // Kept so tests can check every admin route for login and CSRF protection.
+  const routeList = [];
+  app.decorate('routeList', routeList);
+  app.addHook('onRoute', (route) => {
+    for (const method of [route.method].flat()) routeList.push({ method, url: route.url, config: route.config });
+  });
+
+  await app.register(fastifyCookie);
+  await app.register(fastifyFormbody);
+  await app.register(fastifyMultipart, { limits: { fileSize: MAX_UPLOAD_BYTES, files: 20, fields: 20, fieldSize: 20000 } });
+  await app.register(fastifyStatic, { root: publicDir, prefix: '/assets/', maxAge: '365d', immutable: true });
+  await app.register(fastifyStatic, {
+    root: paths.uploads,
+    prefix: '/media/',
+    decorateReply: false,
+    maxAge: '365d',
+    immutable: true,
+  });
+
+  app.addHook('onRequest', async (request, reply) => {
+    reply.header('content-security-policy', CSP);
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('referrer-policy', 'strict-origin-when-cross-origin');
+  });
+
+  const eta = new Eta({ views: path.join(root, 'views'), cache: config.production === true });
+  const assetVersions = new Map();
+  // Asset URLs carry a content hash, so browsers may cache them forever.
+  function asset(file) {
+    let version = assetVersions.get(file);
+    if (!version) {
+      version = createHash('sha256').update(readFileSync(path.join(publicDir, file))).digest('hex').slice(0, 10);
+      if (config.production) assetVersions.set(file, version);
+    }
+    return `/assets/${file}?v=${version}`;
+  }
+  const helpers = { ...format, asset, imageUrl, srcset, salon, mapsUrl, siteUrl: config.siteUrl };
+  app.decorateRequest('session', null);
+  app.decorateReply('view', function view(template, data = {}, status = 200) {
+    const html = eta.render(template, { ...helpers, csrf: this.request.session?.csrf, ...data });
+    return this.code(status).type('text/html; charset=utf-8').send(html);
+  });
+
+  await app.register(publicRoutes);
+  await app.register(adminRoutes, { prefix: '/admin' });
+
+  app.setNotFoundHandler((request, reply) => reply.view('public/not-found', { title: 'Seite nicht gefunden' }, 404));
+
+  return app;
+}

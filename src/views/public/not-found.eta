@@ -1,0 +1,8 @@
+<% layout('./layout', { robots: 'noindex' }) %>
+<section class="legal">
+  <div class="container narrow">
+    <h1>Seite nicht gefunden</h1>
+    <p>Diese Seite gibt es leider nicht (mehr).</p>
+    <p><a class="btn" href="/">Zur Startseite</a></p>
+  </div>
+</section>
