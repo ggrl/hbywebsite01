@@ -58,8 +58,9 @@ export async function adminRoutes(app) {
         403,
       );
     }
-    request.log.error(error);
     const status = error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500;
+    // Client mistakes (wrong body type, too many fields) are not logged, so strangers cannot fill the log.
+    if (status === 500) request.log.error(error);
     return reply.view(
       'admin/message',
       {

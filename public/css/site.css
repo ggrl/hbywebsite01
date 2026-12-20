@@ -74,6 +74,9 @@ h1,
 h2,
 h3 {
   margin: 0;
+  /* German compounds like "Datenschutzerklärung" are wider than a phone screen. */
+  overflow-wrap: break-word;
+  hyphens: auto;
   font-family: var(--serif);
   font-weight: 500;
   line-height: 1.08;

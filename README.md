@@ -41,8 +41,9 @@ npm run seed:remove   # remove them again
 Mock rows are marked in the database. `seed:remove` deletes exactly those rows and their
 image files and leaves everything entered in the CMS alone, so it can be run after real
 content has been added. A mock entry that was edited in the CMS counts as real content and
-stays, and so does a mock price category that holds a real price. Running `seed` twice
-does not create duplicates. The photos are
+stays, and so does a mock price category that holds a real price. Running `seed` again
+replaces the untouched mock entries without duplicating them; for an edited one, the
+original mock version is added again next to it. The photos are
 stock photos (see [CREDITS.md](CREDITS.md)); the team photos show models, not real staff.
 
 ## The admin login

@@ -56,6 +56,14 @@ export async function buildApp(config) {
     for (const method of [route.method].flat()) routeList.push({ method, url: route.url, config: route.config });
   });
 
+  // Set before any route exists, the static file routes included: a route keeps the
+  // error handler in place when it is created. The admin area has its own error page.
+  app.setErrorHandler((error, request, reply) => {
+    const status = error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500;
+    if (status === 500) request.log.error(error);
+    return reply.view('public/error', { title: 'Fehler', navBase: '/', sections: [] }, status);
+  });
+
   // Only the two body types the forms send are accepted. Without Fastify's default
   // JSON parser, a login field can only ever be a string (or a list of strings).
   app.removeAllContentTypeParsers();
@@ -102,14 +110,6 @@ export async function buildApp(config) {
   app.decorateReply('view', function view(template, data = {}, status = 200) {
     const html = eta.render(template, { ...helpers, csrf: this.request.session?.csrf, ...data });
     return this.code(status).type('text/html; charset=utf-8').send(html);
-  });
-
-  // Set before the routes are registered: plugins keep the handler in place at that time.
-  // The admin area has its own error page; this one is for the public site.
-  app.setErrorHandler((error, request, reply) => {
-    const status = error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500;
-    if (status === 500) request.log.error(error);
-    return reply.view('public/error', { title: 'Fehler', navBase: '/', sections: [] }, status);
   });
 
   await app.register(publicRoutes);
