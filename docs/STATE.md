@@ -1,8 +1,8 @@
 # Project state - 2026-12-20
 
 ## Working on
-First complete version of website and CMS on branch `feat/website` (8 commits ahead of
-main). Not pushed, not merged: waiting for the owner to choose push + PR or merge.
+First complete version of website and CMS, merged into `main` (fast-forward to be35eea)
+on 2026-12-20. Not pushed to origin.
 
 ## Verified
 - `npm run verify` -> eslint clean, 90/90 tests pass (at the STATE.md commit).
@@ -13,6 +13,9 @@ main). Not pushed, not merged: waiting for the owner to choose push + PR or merg
 - Lighthouse 13.9.1, seeded home: mobile 98/100/100/100, desktop 100/100/100/100
   (perf/a11y/best practices/SEO). Admin pages: accessibility 100.
 - Logic and security reviews: NO-SHIP, fixed in b8b80e6, then SHIP. UX review fixed.
+- After the merge, on `main`: verify 90/90; dev server serves /, /impressum,
+  /datenschutz, /sitemap.xml, /robots.txt, /admin/anmelden (200) and 404 for unknown
+  paths; home, admin dashboard and gallery admin without console errors.
 
 ## Not verified
 - Never viewed in the user's own Chrome: the Claude in Chrome extension was not connected.
@@ -21,8 +24,7 @@ main). Not pushed, not merged: waiting for the owner to choose push + PR or merg
 - Real phones: iOS Safari upload of HEIC photos (sharp rejects HEIC) untested.
 
 ## Unfinished / next step
-- Owner decision: push `feat/website` and open a PR, or merge to main; afterwards check
-  the running result.
+- Push `main` to origin when the owner says so (not asked for yet).
 - Open question to owner: manual order for prices inside a category (not in the brief,
   ADR 0002 says no).
 - Before launch: checklist "Before going live" in README.md.
