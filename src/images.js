@@ -49,26 +49,37 @@ export async function processImage(buffer, uploadsDir) {
   }
   if (!ACCEPTED.has(meta.format)) throw new ImageError(WRONG_TYPE);
 
-  const id = randomBytes(16).toString('hex');
-  const written = [];
+  // Encoding problems mean the photo is unusable; problems writing the files (disk
+  // full, permissions) are server faults and must reach the error log instead.
+  let variants;
   try {
     const largest = await sharp(buffer)
       .autoOrient()
       .resize({ width: WIDTHS.at(-1), withoutEnlargement: true })
       .webp({ quality: 80 })
       .toBuffer({ resolveWithObject: true });
-    const { width, height } = largest.info;
-    for (const w of variantWidths(width)) {
-      const data = w === width ? largest.data : await sharp(largest.data).resize({ width: w }).webp({ quality: 80 }).toBuffer();
-      const file = path.join(uploadsDir, `${id}-${w}.webp`);
-      await writeFile(file, data);
-      written.push(file);
+    const { width } = largest.info;
+    variants = [{ width, data: largest.data, height: largest.info.height }];
+    for (const w of WIDTHS.filter((v) => v < width)) {
+      variants.push({ width: w, data: await sharp(largest.data).resize({ width: w }).webp({ quality: 80 }).toBuffer() });
     }
-    return { id, width, height };
   } catch {
-    for (const file of written) rmSync(file, { force: true });
     throw new ImageError('Das Bild konnte nicht verarbeitet werden. Bitte ein anderes Foto versuchen.');
   }
+
+  const id = randomBytes(16).toString('hex');
+  const written = [];
+  try {
+    for (const v of variants) {
+      const file = path.join(uploadsDir, `${id}-${v.width}.webp`);
+      await writeFile(file, v.data);
+      written.push(file);
+    }
+  } catch (err) {
+    for (const file of written) rmSync(file, { force: true });
+    throw err;
+  }
+  return { id, width: variants[0].width, height: variants[0].height };
 }
 
 export function deleteImageFiles(uploadsDir, image) {

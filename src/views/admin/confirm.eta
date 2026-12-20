@@ -9,7 +9,7 @@
   <p><%= it.detail %></p>
   <form class="form-actions" method="post" action="<%= it.action %>">
     <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-    <button class="btn btn-danger btn-large" type="submit">Ja, löschen</button>
     <a class="btn btn-secondary btn-large" href="<%= it.back.href %>">Nein, abbrechen</a>
+    <button class="btn btn-danger btn-large" type="submit">Ja, löschen</button>
   </form>
 </div>

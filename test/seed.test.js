@@ -55,3 +55,37 @@ test('removing the seed leaves real content alone and an otherwise empty CMS', {
   assert.equal(count(app, 'images'), 1);
   assert.equal(readdirSync(app.paths.uploads).filter((f) => !f.startsWith(photo.id)).length, 0, 'seed image files are deleted');
 });
+
+test('mock entries edited in the CMS count as real content and stay', { timeout: 120000 }, async (t) => {
+  const app = await makeApp(t);
+  await loadSeed(app);
+  const c = app.content;
+  const member = app.db.prepare('SELECT id FROM team WHERE seed = 1 ORDER BY position LIMIT 1').get().id;
+  c.updateTeamMember(member, { name: 'Yasemin Aydın', role: 'Inhaberin', bio: 'Echter Text.' });
+  const news = app.db.prepare('SELECT * FROM news WHERE seed = 1 LIMIT 1').get();
+  c.updateNews(news.id, { title: 'Echter Titel', body: news.body, date: news.date });
+  const price = app.db.prepare('SELECT * FROM prices WHERE seed = 1 LIMIT 1').get();
+  c.updatePrice(price.id, { categoryId: price.category_id, name: 'Echter Preis', cents: 4000, fromPrice: false, note: '' });
+  const category = app.db.prepare('SELECT id FROM price_categories WHERE seed = 1 ORDER BY position DESC LIMIT 1').get().id;
+  c.updateCategory(category, { name: 'Echte Kategorie' });
+  const photo = app.db.prepare('SELECT id FROM gallery WHERE seed = 1 LIMIT 1').get().id;
+  c.updateGalleryAlt(photo, 'Echte Beschreibung');
+
+  removeSeed(app);
+
+  assert.deepEqual(app.db.prepare('SELECT bio FROM team').all(), [{ bio: 'Echter Text.' }]);
+  assert.deepEqual(app.db.prepare('SELECT title FROM news').all(), [{ title: 'Echter Titel' }]);
+  assert.deepEqual(app.db.prepare('SELECT name FROM prices').all(), [{ name: 'Echter Preis' }]);
+  assert.ok(app.db.prepare("SELECT 1 FROM price_categories WHERE name = 'Echte Kategorie'").get());
+  assert.deepEqual(app.db.prepare('SELECT alt FROM gallery').all(), [{ alt: 'Echte Beschreibung' }]);
+});
+
+test('loading the seed again reuses a mock category that was kept', { timeout: 120000 }, async (t) => {
+  const app = await makeApp(t);
+  await loadSeed(app);
+  const first = app.db.prepare('SELECT id, name FROM price_categories ORDER BY position LIMIT 1').get();
+  app.content.createPrice({ categoryId: first.id, name: 'Echter Preis', cents: 1000, fromPrice: false, note: '' });
+  await loadSeed(app);
+  assert.equal(count(app, 'price_categories', `name = '${first.name}'`), 1);
+  assert.ok(app.db.prepare("SELECT 1 FROM prices WHERE name = 'Echter Preis'").get());
+});

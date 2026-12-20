@@ -50,8 +50,9 @@ export async function adminRoutes(app) {
       return reply.view(
         'admin/message',
         {
-          title: 'Sicherheitsprüfung fehlgeschlagen',
-          message: 'Das Formular war veraltet, deshalb wurde nichts gespeichert. Bitte gehen Sie zurück, laden Sie die Seite neu und versuchen Sie es noch einmal.',
+          title: 'Das Formular ist abgelaufen',
+          message:
+            'Ihre Eingabe wurde nicht gespeichert, weil die Seite zu lange geöffnet war. Bitte öffnen Sie den Bereich über die Übersicht noch einmal und versuchen Sie es erneut.',
           link: { href: '/admin', label: 'Zur Übersicht' },
         },
         403,
@@ -62,8 +63,9 @@ export async function adminRoutes(app) {
     return reply.view(
       'admin/message',
       {
-        title: 'Fehler',
-        message: 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal.',
+        title: 'Das hat nicht geklappt',
+        message:
+          'Ihre Änderung wurde wahrscheinlich nicht gespeichert. Bitte versuchen Sie es noch einmal. Wenn es wieder nicht klappt, wenden Sie sich an die Person, die Ihre Website betreut.',
         link: { href: '/admin', label: 'Zur Übersicht' },
       },
       status,

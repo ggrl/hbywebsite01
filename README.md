@@ -40,7 +40,9 @@ npm run seed:remove   # remove them again
 
 Mock rows are marked in the database. `seed:remove` deletes exactly those rows and their
 image files and leaves everything entered in the CMS alone, so it can be run after real
-content has been added. Running `seed` twice does not create duplicates. The photos are
+content has been added. A mock entry that was edited in the CMS counts as real content and
+stays, and so does a mock price category that holds a real price. Running `seed` twice
+does not create duplicates. The photos are
 stock photos (see [CREDITS.md](CREDITS.md)); the team photos show models, not real staff.
 
 ## The admin login
@@ -53,12 +55,14 @@ npm run set-password
 
 The script asks for a username and a password (at least 12 characters, typed twice,
 not shown on screen), and writes the username and an argon2id hash of the password into
-`.env`. The password itself is stored nowhere. Restart the website afterwards
-(`sudo systemctl restart haarstyle` on the server). Running it again replaces the
-password and ends every open login, so a leaked password stops working everywhere.
+`.env`. The password itself is stored nowhere. Then restart the website
+(`sudo systemctl restart haarstyle` on the server): the new password applies from the
+restart on. Every restart ends all open logins, so after a password change nobody stays
+logged in with the old one. The downside: after an update the owner logs in again.
 
-Login protection: after 5 wrong attempts from one IP address, that address has to wait
-15 minutes.
+Login protection: 5 login attempts within 15 minutes from one address (for IPv6: one /64
+network) block further attempts from there for 15 minutes, even with the right password.
+A successful login resets the count.
 
 ## Changing what the CMS does not cover
 
@@ -70,8 +74,17 @@ Login protection: after 5 wrong attempts from one IP address, that address has t
 | Hero photo, logos | replace the file in `brand/`, then run `node scripts/brand-assets.js` |
 | Colours, fonts, layout | `public/css/site.css` (website), `public/css/admin.css` (CMS) |
 
-The legal pages contain placeholder texts marked "Platzhalter". Replace them with
-checked texts before the site goes live.
+## Before going live
+
+- [ ] Replace the placeholder texts in Impressum and Datenschutzerklärung with checked texts.
+- [ ] `src/salon.js`: the real address, phone number and opening hours. The phone number in
+      the code is a reserved fictional number and the street is made up.
+- [ ] `src/salon.js`: the real Facebook and Instagram page addresses. They point to the
+      homepages of Facebook and Instagram until then.
+- [ ] Replace `brand/hero.jpg` with a photo from the salon and run `node scripts/brand-assets.js`.
+- [ ] `npm run seed:remove`, then enter the real team, prices, news and photos in the CMS.
+- [ ] `.env`: `NODE_ENV=production` and `SITE_URL` set to the real address.
+- [ ] Set up the nightly backup and an off-site copy (see Backups).
 
 ## Deployment on a small VPS
 
@@ -150,11 +163,21 @@ npm run backup                         # -> backups/haarstyle-backup-<date>.tar.
 npm run backup -- /var/backups/haarstyle
 ```
 
-Nightly backup with 30 days of history, as a cron job for root (`crontab -e`):
+Nightly backup with 30 days of history. It runs as the app user, not as root:
+
+```bash
+mkdir -p /var/backups/haarstyle
+chown haarstyle:haarstyle /var/backups/haarstyle
+chmod 700 /var/backups/haarstyle
+crontab -u haarstyle -e
+```
 
 ```cron
 15 3 * * * cd /srv/haarstyle && /usr/bin/node --env-file=.env scripts/backup.js /var/backups/haarstyle && find /var/backups/haarstyle -name 'haarstyle-backup-*.tar.gz' -mtime +30 -delete
 ```
+
+Backup files are readable only by their owner and contain no login sessions, so a copied
+backup cannot be used to open the CMS. After a restore, log in again.
 
 A backup on the same server does not help if the server is lost. Copy the files to
 another place regularly, for example from your own computer:
@@ -187,7 +210,9 @@ Try a restore once on a local copy, so it is known to work before it is needed.
 - Every form that changes data carries a CSRF token tied to the session.
 - Uploads: the file type is decided by decoding the image (JPEG, PNG, WebP only, at most
   15 MB each, at most 20 per upload); the stored files are freshly encoded WebP without
-  metadata (no EXIF, no GPS), saved outside the code directory and served only as images.
+  metadata (no EXIF, no GPS) with random names, kept in `data/uploads`, never executed and
+  served only as images.
+- Only form submissions are accepted as request bodies (no JSON).
 - All text from the CMS is escaped; news text is plain text, no HTML.
 - Content-Security-Policy allows only resources from the site itself.
 - Fonts and images are self-hosted. Google Maps, Facebook and Instagram are plain links.

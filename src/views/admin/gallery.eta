@@ -8,12 +8,16 @@
 </div>
 <%~ include('./partials/notice') %>
 <% if (it.uploadResult) { %>
+<% const { added, errors } = it.uploadResult %>
+<% if (added > 0) { %>
+<p class="notice notice-ok" role="status"><%= added === 1 ? '1 Foto wurde hochgeladen.' : `${added} Fotos wurden hochgeladen.` %></p>
+<% } %>
 <div class="notice notice-error" role="alert">
-<% if (it.uploadResult.added > 0) { %>
-  <p><%= it.uploadResult.added === 1 ? '1 Foto wurde hochgeladen.' : `${it.uploadResult.added} Fotos wurden hochgeladen.` %> Diese Dateien konnten nicht verwendet werden:</p>
+<% if (errors.some((e) => e.filename)) { %>
+  <p><%= errors.filter((e) => e.filename).length === 1 ? 'Diese Datei konnte nicht verwendet werden:' : 'Diese Dateien konnten nicht verwendet werden:' %></p>
 <% } %>
   <ul>
-<% for (const e of it.uploadResult.errors) { %>
+<% for (const e of errors) { %>
     <li><% if (e.filename) { %><strong><%= e.filename %></strong>: <% } %><%= e.message %></li>
 <% } %>
   </ul>

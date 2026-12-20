@@ -3,7 +3,7 @@ import { ImageError } from '../../images.js';
 export class CsrfError extends Error {}
 
 const TOO_LARGE = 'Das Bild ist zu groß. Bitte ein Foto mit höchstens 15 MB wählen.';
-const TOO_MANY = 'Es wurden nur die ersten 20 Fotos übernommen. Bitte laden Sie die übrigen in einem zweiten Schritt hoch.';
+const TOO_MANY = 'Es wurden nur die ersten 20 Fotos übernommen. Bitte laden Sie die übrigen noch einmal hoch.';
 
 // Reads the rest of a multipart form after the preHandler has checked its CSRF
 // token. Each file is handed to onFile one at a time, which keeps memory use at one
@@ -43,7 +43,8 @@ export function validate(input, spec) {
   const values = {};
   const errors = {};
   for (const [name, rule] of Object.entries(spec)) {
-    const value = String(input[name] ?? '').trim();
+    // Browsers count a line break as one character for maxlength but send two (CRLF).
+    const value = String(input[name] ?? '').replace(/\r\n?/g, '\n').trim();
     values[name] = value;
     if (rule.required && !value) errors[name] = 'Bitte füllen Sie dieses Feld aus.';
     else if (value.length > rule.max) errors[name] = `Bitte kürzen Sie den Text auf höchstens ${rule.max} Zeichen (jetzt ${value.length}).`;
@@ -60,10 +61,12 @@ const NOTICES = {
   gespeichert: 'Gespeichert. Die Änderung ist jetzt auf der Website sichtbar.',
   geloescht: 'Gelöscht. Der Eintrag ist nicht mehr auf der Website zu sehen.',
   hochgeladen: 'Fotos hochgeladen. Sie sind jetzt in der Galerie auf der Website.',
+  kategorie: 'Kategorie angelegt. Sie erscheint auf der Website, sobald sie mindestens einen Preis enthält.',
 };
 
 export function notice(request) {
-  return NOTICES[request.query?.ok] ?? null;
+  const key = request.query?.ok;
+  return typeof key === 'string' && Object.hasOwn(NOTICES, key) ? NOTICES[key] : null;
 }
 
 export function parseId(value) {

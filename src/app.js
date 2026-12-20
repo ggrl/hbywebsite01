@@ -15,7 +15,7 @@ import { MAX_UPLOAD_BYTES, imageUrl, imageUrlUpTo, srcset, thumbUrl } from './im
 import * as format from './format.js';
 import { salon, mapsUrl } from './salon.js';
 import { adminRoutes } from './routes/admin/index.js';
-import { publicRoutes } from './routes/public.js';
+import { pageData, publicRoutes } from './routes/public.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(root, '..', 'public');
@@ -56,6 +56,9 @@ export async function buildApp(config) {
     for (const method of [route.method].flat()) routeList.push({ method, url: route.url, config: route.config });
   });
 
+  // Only the two body types the forms send are accepted. Without Fastify's default
+  // JSON parser, a login field can only ever be a string (or a list of strings).
+  app.removeAllContentTypeParsers();
   await app.register(fastifyCookie);
   await app.register(fastifyFormbody);
   // Oversized files are reported per file (part.file.truncated) instead of failing the
@@ -101,10 +104,21 @@ export async function buildApp(config) {
     return this.code(status).type('text/html; charset=utf-8').send(html);
   });
 
+  // Set before the routes are registered: plugins keep the handler in place at that time.
+  // The admin area has its own error page; this one is for the public site.
+  app.setErrorHandler((error, request, reply) => {
+    const status = error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500;
+    if (status === 500) request.log.error(error);
+    return reply.view('public/error', { title: 'Fehler', navBase: '/', sections: [] }, status);
+  });
+
   await app.register(publicRoutes);
   await app.register(adminRoutes, { prefix: '/admin' });
 
-  app.setNotFoundHandler((request, reply) => reply.view('public/not-found', { title: 'Seite nicht gefunden' }, 404));
+  app.setNotFoundHandler((request, reply) =>
+    reply.view('public/not-found', { ...pageData(app.content), navBase: '/', title: 'Seite nicht gefunden' }, 404),
+  );
+
 
   return app;
 }

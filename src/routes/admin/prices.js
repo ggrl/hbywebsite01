@@ -46,7 +46,7 @@ export async function priceRoutes(app) {
       return reply.view('admin/category-form', { title: 'Neue Kategorie', action: '/admin/preise/kategorie/neu', values, errors }, 400);
     }
     const id = content.createCategory(values);
-    return reply.redirect(`/admin/preise?ok=gespeichert#kategorie-${id}`, 303);
+    return reply.redirect(`/admin/preise?ok=kategorie#kategorie-${id}`, 303);
   });
 
   app.get('/preise/kategorie/:id', async (request, reply) => {
@@ -76,7 +76,9 @@ export async function priceRoutes(app) {
       detail:
         count === 0
           ? 'Die Kategorie enthält keine Preise. Das lässt sich nicht rückgängig machen.'
-          : `Dabei werden auch ${count === 1 ? 'der 1 Preis' : `alle ${count} Preise`} in dieser Kategorie gelöscht. Das lässt sich nicht rückgängig machen.`,
+          : count === 1
+            ? 'Dabei wird auch der eine Preis in dieser Kategorie gelöscht. Das lässt sich nicht rückgängig machen.'
+            : `Dabei werden auch alle ${count} Preise in dieser Kategorie gelöscht. Das lässt sich nicht rückgängig machen.`,
       action: `/admin/preise/kategorie/${category.id}/loeschen`,
       back: BACK,
     });

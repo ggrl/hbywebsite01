@@ -71,3 +71,8 @@ test('deleteImageFiles removes every size of an image', async (t) => {
   deleteImageFiles(dir, image);
   assert.deepEqual(readdirSync(dir), []);
 });
+
+test('a failure to store the files is a server error, not a bad photo', async () => {
+  const input = await solid(800, 600).jpeg().toBuffer();
+  await assert.rejects(processImage(input, '/nonexistent/hby-uploads'), (err) => !(err instanceof ImageError) && err.code === 'ENOENT');
+});

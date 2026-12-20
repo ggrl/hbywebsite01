@@ -39,33 +39,33 @@ function structuredData(siteUrl, ogImage) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
+const hours = salon.hours.map((h) => ({ label: h.label, text: h.closed ? 'geschlossen' : `${time(h.opens)} bis ${time(h.closes)} Uhr` }));
+
+export function pageData(content) {
+  const news = content.listNews(NEWS_ON_PAGE);
+  const team = content.listTeam();
+  const categories = content.listPriceCategories().filter((c) => c.prices.length > 0);
+  const gallery = content.listGallery();
+  // Sections without content are left out, so an empty CMS never shows empty headings.
+  const sections = [
+    ['aktuelles', 'Aktuelles', news.length],
+    ['team', 'Team', team.length],
+    ['preise', 'Preise', categories.length],
+    ['galerie', 'Galerie', gallery.length],
+    ['kontakt', 'Kontakt', 1],
+  ]
+    .filter(([, , count]) => count > 0)
+    .map(([id, label]) => ({ id, label }));
+  return { news, team, categories, gallery, sections, hours, year: new Date().getFullYear() };
+}
+
 export async function publicRoutes(app) {
   const { content, config } = app;
-
-  const hours = salon.hours.map((h) => ({ label: h.label, text: h.closed ? 'geschlossen' : `${time(h.opens)} bis ${time(h.closes)} Uhr` }));
-
-  function pageData() {
-    const news = content.listNews(NEWS_ON_PAGE);
-    const team = content.listTeam();
-    const categories = content.listPriceCategories().filter((c) => c.prices.length > 0);
-    const gallery = content.listGallery();
-    // Sections without content are left out, so an empty CMS never shows empty headings.
-    const sections = [
-      ['aktuelles', 'Aktuelles', news.length],
-      ['team', 'Team', team.length],
-      ['preise', 'Preise', categories.length],
-      ['galerie', 'Galerie', gallery.length],
-      ['kontakt', 'Kontakt', 1],
-    ]
-      .filter(([, , count]) => count > 0)
-      .map(([id, label]) => ({ id, label }));
-    return { news, team, categories, gallery, sections, hours, year: new Date().getFullYear() };
-  }
 
   app.get('/', async (request, reply) => {
     reply.header('cache-control', 'no-cache');
     return reply.view('public/index', {
-      ...pageData(),
+      ...pageData(content),
       navBase: '',
       pageTitle: TITLE,
       description: `${salon.description} Termine telefonisch unter ${salon.phoneDisplay}.`,
@@ -81,7 +81,7 @@ export async function publicRoutes(app) {
     app.get(path, async (request, reply) => {
       reply.header('cache-control', 'no-cache');
       return reply.view(template, {
-        ...pageData(),
+        ...pageData(content),
         navBase: '/',
         heading,
         pageTitle: `${heading} | Haarstyle by Yasemin`,

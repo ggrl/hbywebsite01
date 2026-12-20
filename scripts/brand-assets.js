@@ -3,6 +3,7 @@
 // media preview image. Run after changing a file in /brand:
 //   node scripts/brand-assets.js
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const BORDEAUX = '#571127';
@@ -38,19 +39,19 @@ const emblem = await sharp(Buffer.from(clean('logo.svg', BORDEAUX)), { density: 
 await sharp({ create: { width: 180, height: 180, channels: 3, background: CREAM } })
   .composite([{ input: emblem, gravity: 'center' }])
   .png()
-  .toFile(new URL('apple-touch-icon.png', out).pathname);
+  .toFile(fileURLToPath(new URL('apple-touch-icon.png', out)));
 
 // Hero photo: brand/hero.jpg, cropped to 4:5 around the most detailed region and
 // stored in the widths the page offers in its srcset.
 for (const width of [480, 640, 800, 1200]) {
-  await sharp(new URL('../brand/hero.jpg', import.meta.url).pathname)
+  await sharp(fileURLToPath(new URL('../brand/hero.jpg', import.meta.url)))
     .resize(width, Math.round(width * 1.25), { fit: 'cover', position: sharp.strategy.attention })
     .webp({ quality: 78 })
-    .toFile(new URL(`hero-${width}.webp`, out).pathname);
+    .toFile(fileURLToPath(new URL(`hero-${width}.webp`, out)));
 }
 
 // Preview image for links shared in messengers and social media (1200 x 630).
-const ogPhoto = await sharp(new URL('../brand/hero.jpg', import.meta.url).pathname)
+const ogPhoto = await sharp(fileURLToPath(new URL('../brand/hero.jpg', import.meta.url)))
   .resize(560, 630, { fit: 'cover', position: sharp.strategy.attention })
   .toBuffer();
 const ogLogo = await sharp(Buffer.from(clean('logo-text.svg', BORDEAUX)), { density: 200 }).resize({ width: 520 }).png().toBuffer();
@@ -60,6 +61,6 @@ await sharp({ create: { width: 1200, height: 630, channels: 3, background: CREAM
     { input: ogPhoto, left: 640, top: 0 },
   ])
   .jpeg({ quality: 82, mozjpeg: true })
-  .toFile(new URL('og-image.jpg', out).pathname);
+  .toFile(fileURLToPath(new URL('og-image.jpg', out)));
 
 console.log('Logos, Titelbild und Vorschaubild in public/img/ aktualisiert.');

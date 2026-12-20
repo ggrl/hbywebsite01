@@ -27,7 +27,7 @@
 <% if (it.image) { %>
     <div class="current-image">
       <img src="<%= it.thumbUrl(it.image) %>" alt="Aktuelles Bild" width="144" height="144">
-      <label class="checkbox"><input type="checkbox" name="removeImage" value="1"> Bild entfernen</label>
+      <label class="checkbox"><input type="checkbox" name="removeImage" value="1"<% if (it.values.removeImage) { %> checked<% } %>> Bild entfernen</label>
     </div>
 <% } %>
     <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"<%~ it.errorAttrs(it.errors, 'image') %>>

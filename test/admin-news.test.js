@@ -138,3 +138,18 @@ test('news: markup in a title is shown as text', async (t) => {
   assert.doesNotMatch(list.body, /<img src=x/);
   assert.match(list.body, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
+
+test('news: a ticked "Bild entfernen" stays ticked when the form comes back with an error', async (t) => {
+  const app = await makeApp(t);
+  const session = await login(app);
+  await createNews(app, session, {}, await jpeg());
+  const { id } = app.db.prepare('SELECT id FROM news').get();
+  const res = await postMultipart(app, session, `/admin/aktuelles/${id}`, [
+    ['title', ''],
+    ['body', 'x'],
+    ['date', '2026-04-02'],
+    ['removeImage', '1'],
+  ]);
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body, /name="removeImage" value="1" checked/);
+});

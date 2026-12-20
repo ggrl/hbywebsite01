@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ADMIN, makeApp, form, multipart, login, cookieHeader, csrfFrom, postForm } from './helpers.js';
+import { buildApp } from '../src/app.js';
+import { rateLimitKey } from '../src/auth.js';
 
 const wrong = { username: ADMIN.username, password: 'falsch-falsch-falsch' };
 
@@ -140,7 +142,7 @@ test('every admin POST route rejects a missing or wrong CSRF token', async (t) =
     for (const body of [form({}), form({ _csrf: 'falsch' }), multipart([['_csrf', 'falsch']]), multipart([['titel', 'x']])]) {
       const res = await app.inject({ method: 'POST', url, payload: body.payload, headers: { ...body.headers, cookie: session.cookie } });
       assert.equal(res.statusCode, 403, `POST ${url} (${body.headers['content-type'].split(';')[0]})`);
-      assert.match(res.body, /Sicherheitsprüfung/);
+      assert.match(res.body, /Das Formular ist abgelaufen/);
     }
   }
 });
@@ -159,4 +161,76 @@ test('the dashboard carries the session CSRF token', async (t) => {
   const session = await login(app);
   const page = await app.inject({ url: '/admin', headers: { cookie: session.cookie } });
   assert.equal(csrfFrom(page.body), session.csrf);
+});
+
+test('parallel wrong logins from one address get only five password checks', async (t) => {
+  const app = await makeApp(t);
+  const results = await Promise.all(
+    Array.from({ length: 20 }, () => app.inject({ method: 'POST', url: '/admin/anmelden', remoteAddress: '203.0.113.9', ...form(wrong) })),
+  );
+  const codes = results.map((r) => r.statusCode);
+  assert.equal(codes.filter((c) => c === 401).length, 5);
+  assert.equal(codes.filter((c) => c === 429).length, 15);
+});
+
+test('the block lasts 15 minutes from the attempt that triggered it', async (t) => {
+  const app = await makeApp(t);
+  const start = Date.now();
+  t.mock.timers.enable({ apis: ['Date'], now: start });
+  await app.inject({ method: 'POST', url: '/admin/anmelden', remoteAddress: '203.0.113.10', ...form(wrong) });
+  t.mock.timers.setTime(start + 10 * 60 * 1000);
+  for (let i = 0; i < 4; i++) await app.inject({ method: 'POST', url: '/admin/anmelden', remoteAddress: '203.0.113.10', ...form(wrong) });
+  t.mock.timers.setTime(start + 20 * 60 * 1000);
+  const stillBlocked = await app.inject({ method: 'POST', url: '/admin/anmelden', remoteAddress: '203.0.113.10', ...form(ADMIN) });
+  assert.equal(stillBlocked.statusCode, 429);
+  t.mock.timers.setTime(start + 26 * 60 * 1000);
+  const free = await app.inject({ method: 'POST', url: '/admin/anmelden', remoteAddress: '203.0.113.10', ...form(ADMIN) });
+  assert.equal(free.statusCode, 303);
+});
+
+test('a JSON body is refused before any password check', async (t) => {
+  const app = await makeApp(t);
+  const res = await app.inject({
+    method: 'POST',
+    url: '/admin/anmelden',
+    headers: { 'content-type': 'application/json' },
+    payload: JSON.stringify({ username: { toString: 1 }, password: 'x' }),
+  });
+  assert.equal(res.statusCode, 415);
+});
+
+test('a repeated form field is treated as a wrong login, not a crash', async (t) => {
+  const app = await makeApp(t);
+  const res = await app.inject({
+    method: 'POST',
+    url: '/admin/anmelden',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    payload: `username=${ADMIN.username}&username=x&password=${ADMIN.password}`,
+  });
+  assert.equal(res.statusCode, 401);
+});
+
+test('IPv6 clients share one login limit per /64 network', async (t) => {
+  assert.equal(rateLimitKey('2001:db8:1:2::1'), rateLimitKey('2001:0db8:0001:0002:ffff:ffff:ffff:9'));
+  assert.notEqual(rateLimitKey('2001:db8:1:2::1'), rateLimitKey('2001:db8:1:3::1'));
+  assert.equal(rateLimitKey('::ffff:203.0.113.5'), '203.0.113.5');
+  assert.equal(rateLimitKey('203.0.113.5'), '203.0.113.5');
+
+  const app = await makeApp(t);
+  for (let i = 1; i <= 5; i++) {
+    await app.inject({ method: 'POST', url: '/admin/anmelden', remoteAddress: `2001:db8:1:2::${i}`, ...form(wrong) });
+  }
+  const sameNetwork = await app.inject({ method: 'POST', url: '/admin/anmelden', remoteAddress: '2001:db8:1:2:abcd::77', ...form(ADMIN) });
+  assert.equal(sameNetwork.statusCode, 429);
+  const otherNetwork = await app.inject({ method: 'POST', url: '/admin/anmelden', remoteAddress: '2001:db8:1:3::1', ...form(ADMIN) });
+  assert.equal(otherNetwork.statusCode, 303);
+});
+
+test('a restart ends every session, so a changed password locks everyone out', async (t) => {
+  const app = await makeApp(t);
+  const session = await login(app);
+  const restarted = await buildApp({ ...app.config, logger: false });
+  t.after(() => restarted.close());
+  const res = await restarted.inject({ url: '/admin', headers: { cookie: session.cookie } });
+  assert.equal(res.statusCode, 303);
 });

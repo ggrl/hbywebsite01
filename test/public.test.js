@@ -196,3 +196,23 @@ test('every page sends the security headers', async (t) => {
     assert.equal(res.headers['x-content-type-options'], 'nosniff');
   }
 });
+
+test('the 404 page keeps the menu', async (t) => {
+  const app = await makeApp(t);
+  await fill(app);
+  const res = await app.inject({ url: '/gibt-es-nicht' });
+  assert.equal(res.statusCode, 404);
+  assert.match(res.body, /href="\/#preise"/);
+});
+
+test('a server error on the public site is a German page, not JSON', async (t) => {
+  const app = await makeApp(t);
+  app.content.listNews = () => {
+    throw new Error('Datenbank kaputt');
+  };
+  const res = await app.inject({ url: '/' });
+  assert.equal(res.statusCode, 500);
+  assert.match(res.headers['content-type'], /text\/html/);
+  assert.match(res.body, /Entschuldigung/);
+  assert.doesNotMatch(res.body, /Datenbank kaputt/);
+});

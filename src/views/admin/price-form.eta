@@ -13,7 +13,7 @@
   <div class="field<%= it.errors.categoryId ? ' field-error' : '' %>">
     <label for="categoryId">Kategorie</label>
     <select id="categoryId" name="categoryId" required<%~ it.errorAttrs(it.errors, 'categoryId') %>>
-<% if (!it.values.categoryId) { %>
+<% if (!it.categories.some((c) => c.id === it.values.categoryId)) { %>
       <option value="">Bitte wählen</option>
 <% } %>
 <% for (const c of it.categories) { %>

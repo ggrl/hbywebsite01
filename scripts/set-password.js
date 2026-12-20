@@ -5,9 +5,6 @@ import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { parseEnv } from 'node:util';
 import argon2 from 'argon2';
-import Database from 'better-sqlite3';
-import { loadConfig } from '../src/config.js';
-import { dataPaths } from '../src/db.js';
 import { setEnvValues } from '../src/env-file.js';
 
 const envPath = new URL('../.env', import.meta.url);
@@ -52,13 +49,5 @@ const hash = await argon2.hash(password, { type: argon2.argon2id });
 writeFileSync(envPath, setEnvValues(current, { ADMIN_USER: username, ADMIN_PASSWORD_HASH: hash }));
 // The hash is not the password, but there is no reason for anyone else to read it.
 chmodSync(envPath, 0o600);
-
-// A new password must also lock out anyone who is still logged in with the old one.
-const { database } = dataPaths(loadConfig({ ...process.env, ...parseEnv(current) }).dataDir);
-if (existsSync(database)) {
-  const db = new Database(database);
-  db.prepare('DELETE FROM sessions').run();
-  db.close();
-}
-console.log('Gespeichert in .env. Alle bisherigen Anmeldungen sind beendet.');
-console.log('Bitte den Server neu starten, damit das neue Passwort gilt.');
+console.log('Gespeichert in .env. Bitte jetzt den Server neu starten: Erst dann gilt das neue Passwort,');
+console.log('und alle bisherigen Anmeldungen werden dabei beendet.');

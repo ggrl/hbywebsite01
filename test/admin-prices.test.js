@@ -104,3 +104,34 @@ test('prices: delete a single price', async (t) => {
   await postForm(app, session, `/admin/preise/${id}/loeschen`);
   assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM prices').get().n, 0);
 });
+
+test('prices: a new category says it shows once it has a price', async (t) => {
+  const app = await makeApp(t);
+  const session = await login(app);
+  const res = await postForm(app, session, '/admin/preise/kategorie/neu', { name: 'Kinder' });
+  assert.match(res.headers.location, /ok=kategorie/);
+  const page = await app.inject({ url: res.headers.location.replace(/#.*/, ''), headers: { cookie: session.cookie } });
+  assert.match(page.body, /sobald sie mindestens einen Preis/);
+  assert.match(page.body, /erscheint erst auf der Website, wenn sie mindestens einen Preis/);
+});
+
+test('prices: deleting a category with one price uses the singular', async (t) => {
+  const app = await makeApp(t);
+  const session = await login(app);
+  const id = await addCategory(app, session, 'Kinder');
+  await postForm(app, session, '/admin/preise/neu', { categoryId: id, name: 'Kinderschnitt', price: '15' });
+  const confirm = await app.inject({ url: `/admin/preise/kategorie/${id}/loeschen`, headers: { cookie: session.cookie } });
+  assert.match(confirm.body, /Dabei wird auch der eine Preis in dieser Kategorie gelöscht/);
+});
+
+test('prices: a category deleted meanwhile is not silently replaced by another', async (t) => {
+  const app = await makeApp(t);
+  const session = await login(app);
+  await addCategory(app, session, 'Damen');
+  const kinder = await addCategory(app, session, 'Kinder');
+  await postForm(app, session, `/admin/preise/kategorie/${kinder}/loeschen`);
+  const res = await postForm(app, session, '/admin/preise/neu', { categoryId: kinder, name: 'Kinderschnitt', price: '15' });
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body, /<option value="">Bitte wählen<\/option>/);
+  assert.doesNotMatch(res.body, /selected/);
+});

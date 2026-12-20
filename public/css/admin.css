@@ -507,6 +507,12 @@ input[type='file']::file-selector-button {
   font-weight: 400;
 }
 
+.upload-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
 /* Login and messages */
 .login,
 .message {

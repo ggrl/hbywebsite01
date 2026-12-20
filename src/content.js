@@ -8,6 +8,8 @@ function withImage(row, column) {
   return { ...rest, image: id ? { id, width, height } : null };
 }
 
+// Editing a mock (seed) entry in the CMS makes it real content: updates clear the
+// seed flag, so npm run seed:remove leaves it alone.
 export function createContent(db, uploadsDir) {
   const imageJoin = (alias, column) =>
     `LEFT JOIN images i ON i.id = ${alias}.${column}`;
@@ -71,7 +73,7 @@ export function createContent(db, uploadsDir) {
     const keep = !newImage && !removeImage;
     db.transaction(() => {
       if (newImage) saveImage(newImage);
-      db.prepare('UPDATE news SET title = ?, body = ?, date = ?, image_id = ? WHERE id = ?').run(
+      db.prepare('UPDATE news SET title = ?, body = ?, date = ?, image_id = ?, seed = 0 WHERE id = ?').run(
         title,
         body,
         date,
@@ -112,7 +114,7 @@ export function createContent(db, uploadsDir) {
     const old = getTeamMember(id);
     db.transaction(() => {
       if (newPhoto) saveImage(newPhoto);
-      db.prepare('UPDATE team SET name = ?, role = ?, bio = ?, photo_id = ? WHERE id = ?').run(
+      db.prepare('UPDATE team SET name = ?, role = ?, bio = ?, photo_id = ?, seed = 0 WHERE id = ?').run(
         name,
         role,
         bio,
@@ -148,7 +150,7 @@ export function createContent(db, uploadsDir) {
   }
 
   function updateCategory(id, { name }) {
-    db.prepare('UPDATE price_categories SET name = ? WHERE id = ?').run(name, id);
+    db.prepare('UPDATE price_categories SET name = ?, seed = 0 WHERE id = ?').run(name, id);
   }
 
   function deleteCategory(id) {
@@ -166,7 +168,7 @@ export function createContent(db, uploadsDir) {
   }
 
   function updatePrice(id, { categoryId, name, cents, fromPrice, note }) {
-    db.prepare('UPDATE prices SET category_id = ?, name = ?, cents = ?, from_price = ?, note = ? WHERE id = ?').run(
+    db.prepare('UPDATE prices SET category_id = ?, name = ?, cents = ?, from_price = ?, note = ?, seed = 0 WHERE id = ?').run(
       categoryId,
       name,
       cents,
@@ -200,7 +202,7 @@ export function createContent(db, uploadsDir) {
   }
 
   function updateGalleryAlt(id, alt) {
-    db.prepare('UPDATE gallery SET alt = ? WHERE id = ?').run(alt, id);
+    db.prepare('UPDATE gallery SET alt = ?, seed = 0 WHERE id = ?').run(alt, id);
   }
 
   function deleteGalleryItem(id) {

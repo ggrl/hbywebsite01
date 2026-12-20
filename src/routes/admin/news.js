@@ -58,7 +58,11 @@ export async function newsRoutes(app) {
     if (!news) return notFound(reply, BACK);
     const { values, errors, image, removeImage } = await readNewsForm(request);
     if (hasErrors(errors)) {
-      return reply.view('admin/news-form', { title: 'Beitrag bearbeiten', action: `/admin/aktuelles/${news.id}`, values, image: news.image, errors }, 400);
+      return reply.view(
+        'admin/news-form',
+        { title: 'Beitrag bearbeiten', action: `/admin/aktuelles/${news.id}`, values: { ...values, removeImage }, image: news.image, errors },
+        400,
+      );
     }
     content.updateNews(news.id, values, { newImage: image, removeImage });
     return reply.redirect('/admin/aktuelles?ok=gespeichert', 303);

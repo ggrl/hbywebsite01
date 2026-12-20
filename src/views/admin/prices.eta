@@ -24,7 +24,7 @@
     </div>
   </div>
 <% if (c.prices.length === 0) { %>
-  <p class="empty">Noch keine Preise in dieser Kategorie.</p>
+  <p class="empty">Noch keine Preise in dieser Kategorie. Die Kategorie erscheint erst auf der Website, wenn sie mindestens einen Preis hat.</p>
 <% } else { %>
   <ul class="items">
 <% for (const p of c.prices) { %>

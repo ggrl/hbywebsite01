@@ -27,7 +27,9 @@ export async function loadSeed(app) {
     content.createTeamMember({ name: m.name, role: m.role, bio: m.bio, photo: await image(m.photo), seed: 1 });
   }
   for (const group of data.prices) {
-    const categoryId = content.createCategory({ name: group.category, seed: 1 });
+    // A mock category kept by seed:remove (it holds real prices) is reused, not duplicated.
+    const kept = app.db.prepare('SELECT id FROM price_categories WHERE name = ? ORDER BY position LIMIT 1').get(group.category);
+    const categoryId = kept?.id ?? content.createCategory({ name: group.category, seed: 1 });
     for (const p of group.items) {
       content.createPrice({ categoryId, name: p.name, cents: p.cents, fromPrice: Boolean(p.from), note: p.note ?? '', seed: 1 });
     }

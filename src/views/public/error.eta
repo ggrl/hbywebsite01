@@ -1,0 +1,9 @@
+<% layout('./layout', { robots: 'noindex' }) %>
+<section class="legal">
+  <div class="container narrow">
+    <h1>Entschuldigung</h1>
+    <p>Hier ist gerade etwas schiefgelaufen. Bitte versuchen Sie es in ein paar Minuten noch einmal.</p>
+    <p>Sie erreichen uns auch telefonisch unter <a href="tel:<%= it.salon.phoneE164 %>"><%= it.salon.phoneDisplay %></a>.</p>
+    <p><a class="btn" href="/">Zur Startseite</a></p>
+  </div>
+</section>
