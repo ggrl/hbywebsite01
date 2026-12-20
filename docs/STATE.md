@@ -2,7 +2,7 @@
 
 ## Working on
 First complete version of website and CMS, merged into `main` (fast-forward to be35eea)
-on 2026-12-20. Not pushed to origin.
+and pushed to origin on 2026-12-20 (origin/main at 836a61f).
 
 ## Verified
 - `npm run verify` -> eslint clean, 90/90 tests pass (at the STATE.md commit).
@@ -24,7 +24,6 @@ on 2026-12-20. Not pushed to origin.
 - Real phones: iOS Safari upload of HEIC photos (sharp rejects HEIC) untested.
 
 ## Unfinished / next step
-- Push `main` to origin when the owner says so (not asked for yet).
 - Open question to owner: manual order for prices inside a category (not in the brief,
   ADR 0002 says no).
 - Before launch: checklist "Before going live" in README.md.
