@@ -5,9 +5,3 @@
 .env
 .env.*
 !.env.example
-
-# agent instrictions
-AGENTS.md
-CLAUDE.md
-.agents/
-.claude/
