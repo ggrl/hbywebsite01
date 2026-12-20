@@ -1,0 +1,24 @@
+# /etc/systemd/system/haarstyle.service
+[Unit]
+Description=Haarstyle by Yasemin website
+After=network.target
+
+[Service]
+Type=simple
+User=haarstyle
+Group=haarstyle
+WorkingDirectory=/srv/haarstyle
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --env-file=.env src/server.js
+Restart=on-failure
+RestartSec=5
+
+# The app only needs to write to its data directory.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/haarstyle/data
+
+[Install]
+WantedBy=multi-user.target

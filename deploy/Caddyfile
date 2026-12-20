@@ -1,0 +1,16 @@
+# /etc/caddy/Caddyfile
+# Replace ihre-domain.de with the real domain. Caddy fetches and renews the HTTPS
+# certificate on its own once the domain points to this server.
+
+ihre-domain.de {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
+
+www.ihre-domain.de {
+	redir https://ihre-domain.de{uri} permanent
+}
